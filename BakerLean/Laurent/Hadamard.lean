@@ -1,0 +1,78 @@
+/-
+Released under Apache 2.0 license.
+The orthonormal-basis argument follows `TauCeti/Analysis/InnerProductSpace/Gram/Hadamard.lean`
+(The Tau Ceti contributors, Apache 2.0), itself the matrix form of Mathlib's
+`Orientation.abs_volumeForm_apply_le`.
+-/
+import Mathlib.Analysis.InnerProductSpace.GramSchmidtOrtho
+import Mathlib.Analysis.InnerProductSpace.PiL2
+
+/-!
+# Hadamard's inequality for determinants
+
+* `Matrix.norm_det_le_prod_norm_rows`: `‖det A‖ ≤ ∏ i, ‖A i‖₂` (Euclidean norm of the rows), over any
+  `RCLike` field.
+* `Matrix.norm_det_le_of_entries`: if every entry has norm `≤ M`, then
+  `‖det A‖ ≤ (√ν · M) ^ ν` with `ν = card ι`; this is the form `ν^{ν/2} M^ν` used in transcendence proofs.
+-/
+
+open Module
+
+variable {𝕜 E ι : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [InnerProductSpace 𝕜 E]
+  [Fintype ι] [DecidableEq ι]
+
+namespace OrthonormalBasis
+
+theorem norm_det_eq' (b c : OrthonormalBasis ι 𝕜 E) (v : ι → E) :
+    ‖b.toBasis.det v‖ = ‖c.toBasis.det v‖ := by
+  rw [b.toBasis.det.eq_smul_basis_det c.toBasis, AlternatingMap.smul_apply, smul_eq_mul,
+    norm_mul, c.coe_toBasis, b.det_to_matrix_orthonormalBasis c, one_mul]
+
+private theorem norm_det_le_prod_norm_fin' {n : ℕ} (b : OrthonormalBasis (Fin n) 𝕜 E)
+    (v : Fin n → E) : ‖b.toBasis.det v‖ ≤ ∏ i, ‖v i‖ := by
+  have : FiniteDimensional 𝕜 E := Module.Finite.of_basis b.toBasis
+  have h : finrank 𝕜 E = Fintype.card (Fin n) := finrank_eq_card_basis b.toBasis
+  set e := InnerProductSpace.gramSchmidtOrthonormalBasis h v
+  rw [b.norm_det_eq' e, InnerProductSpace.gramSchmidtOrthonormalBasis_det, norm_prod]
+  gcongr with i
+  simpa [e.norm_eq_one i] using norm_inner_le_norm (𝕜 := 𝕜) (e i) (v i)
+
+/-- **Hadamard's inequality** for a coordinate determinant in an orthonormal basis. -/
+theorem norm_det_le_prod_norm' (b : OrthonormalBasis ι 𝕜 E) (v : ι → E) :
+    ‖b.toBasis.det v‖ ≤ ∏ i, ‖v i‖ := by
+  set σ := Fintype.equivFin ι
+  have := norm_det_le_prod_norm_fin' (b.reindex σ) (v ∘ σ.symm)
+  rw [reindex_toBasis, Module.Basis.det_reindex] at this
+  simpa [Function.comp_assoc, Equiv.prod_comp σ.symm fun i ↦ ‖v i‖] using this
+
+end OrthonormalBasis
+
+namespace Matrix
+
+/-- **Hadamard's inequality.** -/
+theorem norm_det_le_prod_norm_rows (A : Matrix ι ι 𝕜) :
+    ‖A.det‖ ≤ ∏ i, ‖(WithLp.toLp 2 (A i) : EuclideanSpace 𝕜 ι)‖ := by
+  have h := (EuclideanSpace.basisFun ι 𝕜).norm_det_le_prod_norm'
+    (fun i => (WithLp.toLp 2 (A i) : EuclideanSpace 𝕜 ι))
+  convert h using 2
+  rw [Module.Basis.det_apply, ← det_transpose]
+  congr 1
+
+/-- Hadamard's inequality with a uniform bound on the entries: `‖det A‖ ≤ (√ν · M)^ν`. -/
+theorem norm_det_le_of_entries (A : Matrix ι ι 𝕜) {M : ℝ} (hA : ∀ i j, ‖A i j‖ ≤ M) :
+    ‖A.det‖ ≤ (Real.sqrt (Fintype.card ι) * M) ^ Fintype.card ι := by
+  refine (norm_det_le_prod_norm_rows A).trans ?_
+  calc ∏ i, ‖(WithLp.toLp 2 (A i) : EuclideanSpace 𝕜 ι)‖
+      ≤ ∏ _i : ι, Real.sqrt (Fintype.card ι) * M := by
+        gcongr with i
+        have hM : 0 ≤ M := (norm_nonneg _).trans (hA i i)
+        rw [EuclideanSpace.norm_eq, show Real.sqrt (Fintype.card ι) * M =
+          Real.sqrt (Fintype.card ι * M ^ 2) by
+            rw [Real.sqrt_mul (Nat.cast_nonneg _), Real.sqrt_sq hM]]
+        apply Real.sqrt_le_sqrt
+        calc ∑ j, ‖(WithLp.toLp 2 (A i) : EuclideanSpace 𝕜 ι) j‖ ^ 2 ≤ ∑ _j : ι, M ^ 2 := by
+              gcongr with j; exact hA i j
+          _ = Fintype.card ι * M ^ 2 := by simp
+    _ = (Real.sqrt (Fintype.card ι) * M) ^ Fintype.card ι := by simp
+
+end Matrix
