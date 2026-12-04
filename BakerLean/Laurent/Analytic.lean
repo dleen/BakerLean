@@ -2,6 +2,8 @@
 Released under Apache 2.0 license.
 -/
 import BakerLean.Laurent.DetSchwarz
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
+import Mathlib.RingTheory.Polynomial.Pochhammer
 
 /-!
 # The analytic upper bound for Laurent's interpolation determinant (disc version)
@@ -129,5 +131,108 @@ theorem norm_interpolationDet_le (lam₁ lam₂ : ℂ) {b₁ b₂ : ℕ} (hb₂ 
   calc ‖det (of fun i j => A i j * exp (E i j))‖
       ≤ ‖det (of fun i j => A i j * exp (E i j)) - det A‖ + ‖det A‖ := norm_le_norm_sub_add _ _
     _ ≤ _ := by linarith
+
+/-- **Analytic upper bound, general rows.** Same as `norm_interpolationDet_le` with `x ^ k` replaced by
+entire functions `p i` bounded by `B i` on the disc `‖w‖ ≤ ρ`. -/
+theorem norm_interpolationDet_le_of (lam₁ lam₂ : ℂ) {b₁ b₂ : ℕ} (hb₂ : 0 < b₂)
+    (p : Fin ν → ℂ → ℂ) (hp : ∀ i, Differentiable ℂ (p i)) (B : Fin ν → ℝ)
+    {ρ : ℝ} (hpB : ∀ i (w : ℂ), ‖w‖ ≤ ρ → ‖p i w‖ ≤ B i)
+    (ℓ r s : Fin ν → ℕ) {X : ℝ} (hX : 0 < X) (hXρ : X ≤ ρ)
+    (hx : ∀ j, ((r j * b₂ + s j * b₁ : ℕ) : ℝ) ≤ X) {Lm Sm : ℕ}
+    (hℓ : ∀ i, ℓ i ≤ Lm) (hs : ∀ j, s j ≤ Sm)
+    (hsmall : ν * (Lm * Sm * ‖b₂ * lam₂ - b₁ * lam₁‖ / b₂) ≤ 1) :
+    ‖det (of fun i j => p i ((r j * b₂ + s j * b₁ : ℕ) : ℂ) *
+        exp (ℓ i * (r j * lam₁ + s j * lam₂)))‖ ≤
+      ν.factorial * (∏ i, B i * Real.exp (ℓ i * ‖lam₁‖ * ρ / b₂)) *
+        ((X / ρ) ^ (ν * (ν - 1) / 2) +
+          2 * (ν * (Lm * Sm * ‖b₂ * lam₂ - b₁ * lam₁‖ / b₂))) := by
+  set Λ := b₂ * lam₂ - b₁ * lam₁
+  set δ := Lm * Sm * ‖Λ‖ / b₂
+  set M : Fin ν → ℝ := fun i => B i * Real.exp (ℓ i * ‖lam₁‖ * ρ / b₂)
+  set ψ : Fin ν → ℂ → ℂ := fun i w => p i w * exp (ℓ i * lam₁ * w / b₂)
+  set A : Matrix (Fin ν) (Fin ν) ℂ := of fun i j => ψ i ((r j * b₂ + s j * b₁ : ℕ) : ℂ)
+  set E : Matrix (Fin ν) (Fin ν) ℂ := of fun i j => ℓ i * s j * Λ / b₂
+  have hρ : 0 < ρ := hX.trans_le hXρ
+  have hb : (0 : ℝ) < b₂ := by exact_mod_cast hb₂
+  have hxn : ∀ j, ‖((r j * b₂ + s j * b₁ : ℕ) : ℂ)‖ ≤ X := fun j => by
+    rw [Complex.norm_natCast]; exact hx j
+  have hψ : ∀ i (w : ℂ), ‖w‖ ≤ ρ → ‖ψ i w‖ ≤ M i := fun i w hw => by
+    simp only [ψ, M, norm_mul]
+    refine mul_le_mul (hpB i w hw) ?_ (norm_nonneg _) ((norm_nonneg _).trans (hpB i w hw))
+    rw [Complex.norm_exp]
+    apply Real.exp_le_exp.mpr
+    refine (Complex.re_le_norm _).trans ?_
+    rw [norm_div, norm_mul, norm_mul, Complex.norm_natCast, Complex.norm_natCast]
+    gcongr
+  have hA : ∀ i j, ‖A i j‖ ≤ M i := fun i j => hψ i _ ((hxn j).trans hXρ)
+  have hE : ∀ i j, ‖E i j‖ ≤ δ := fun i j => by
+    simp only [E, of_apply, norm_div, norm_mul, Complex.norm_natCast, δ]
+    gcongr
+    · exact_mod_cast hℓ i
+    · exact_mod_cast hs j
+  have hsplit : (of fun i j => p i ((r j * b₂ + s j * b₁ : ℕ) : ℂ) *
+      exp (ℓ i * (r j * lam₁ + s j * lam₂))) = of fun i j => A i j * exp (E i j) := by
+    ext i j
+    simp only [of_apply, A, E, Λ, ψ]
+    rw [mul_assoc, ← Complex.exp_add]
+    congr 2
+    have : (b₂ : ℂ) ≠ 0 := by exact_mod_cast hb₂.ne'
+    push_cast
+    field_simp
+    ring
+  rw [hsplit]
+  have h0 : ‖det A‖ ≤ ν.factorial * (∏ i, M i) * (X / ρ) ^ (ν * (ν - 1) / 2) :=
+    norm_det_le ψ (fun i => by simp only [ψ]; have := hp i; fun_prop) _ hX hXρ hxn M hψ
+  have h1 := norm_det_mul_exp_sub_le A E M hA hE hsmall
+  calc ‖det (of fun i j => A i j * exp (E i j))‖
+      ≤ ‖det (of fun i j => A i j * exp (E i j)) - det A‖ + ‖det A‖ := norm_le_norm_sub_add _ _
+    _ ≤ _ := by linarith
+
+/-- The binomial polynomial `w ↦ binom(w, k) = w (w-1) ⋯ (w-k+1) / k!` as an entire function. -/
+noncomputable def binomFn (k : ℕ) (w : ℂ) : ℂ :=
+  (descPochhammer ℂ k).eval w / k.factorial
+
+lemma differentiable_binomFn (k : ℕ) : Differentiable ℂ (binomFn k) := by
+  unfold binomFn
+  exact (Polynomial.differentiable _).div_const _
+
+lemma binomFn_natCast (n k : ℕ) : binomFn k (n : ℂ) = (n.choose k : ℂ) := by
+  unfold binomFn
+  rw [descPochhammer_eval_eq_descFactorial, Nat.descFactorial_eq_factorial_mul_choose]
+  have : (k.factorial : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero k)
+  push_cast
+  field_simp
+
+lemma norm_binomFn_le (k : ℕ) {w : ℂ} {ρ : ℝ} (hw : ‖w‖ ≤ ρ) :
+    ‖binomFn k w‖ ≤ (ρ + k) ^ k / k.factorial := by
+  unfold binomFn
+  rw [norm_div, Complex.norm_natCast, descPochhammer_eval_eq_prod_range]
+  gcongr
+  rw [norm_prod]
+  calc ∏ i ∈ range k, ‖w - i‖ ≤ ∏ _i ∈ range k, (ρ + k) := by
+        refine prod_le_prod (fun _ _ => norm_nonneg _) fun i hi => ?_
+        refine (norm_sub_le _ _).trans ?_
+        rw [Complex.norm_natCast]
+        have : (i : ℝ) ≤ k := by exact_mod_cast (mem_range.mp hi).le
+        linarith
+    _ = (ρ + k) ^ k := by simp
+
+/-- **Analytic upper bound for Laurent's binomial interpolation determinant**: entries
+`binom(r b₂ + s b₁, k) · exp(ℓ (r λ₁ + s λ₂))`. -/
+theorem norm_binomialInterpolationDet_le (lam₁ lam₂ : ℂ) {b₁ b₂ : ℕ} (hb₂ : 0 < b₂)
+    (k ℓ r s : Fin ν → ℕ) {X ρ : ℝ} (hX : 0 < X) (hXρ : X ≤ ρ)
+    (hx : ∀ j, ((r j * b₂ + s j * b₁ : ℕ) : ℝ) ≤ X) {Lm Sm : ℕ}
+    (hℓ : ∀ i, ℓ i ≤ Lm) (hs : ∀ j, s j ≤ Sm)
+    (hsmall : ν * (Lm * Sm * ‖b₂ * lam₂ - b₁ * lam₁‖ / b₂) ≤ 1) :
+    ‖det (of fun i j => (((r j * b₂ + s j * b₁).choose (k i) : ℕ) : ℂ) *
+        exp (ℓ i * (r j * lam₁ + s j * lam₂)))‖ ≤
+      ν.factorial * (∏ i, (ρ + k i) ^ k i / (k i).factorial *
+          Real.exp (ℓ i * ‖lam₁‖ * ρ / b₂)) *
+        ((X / ρ) ^ (ν * (ν - 1) / 2) +
+          2 * (ν * (Lm * Sm * ‖b₂ * lam₂ - b₁ * lam₁‖ / b₂))) := by
+  have := norm_interpolationDet_le_of lam₁ lam₂ hb₂ (fun i => binomFn (k i))
+    (fun i => differentiable_binomFn _) (fun i => (ρ + k i) ^ k i / (k i).factorial)
+    (fun i w hw => norm_binomFn_le _ hw) ℓ r s hX hXρ hx hℓ hs hsmall
+  simpa only [binomFn_natCast] using this
 
 end Laurent
