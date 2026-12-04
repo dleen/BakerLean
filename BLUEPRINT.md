@@ -55,7 +55,13 @@ Goal: first formalized EFFECTIVE (explicit-constant) lower bound for a linear fo
 
 ### Phase 2: arithmetic lower bound (Liouville side)
 - 2.1 ✓/~ house, heights, `Int.one_le_abs (Algebra.norm_ne_zero_iff.mpr _)` (nonzero algebraic integer has |N| ≥ 1).
-- 2.2 ✗ Denominator clearing: 𝒟 · (denominators)^{…} ∈ 𝓞 K; general-K version of Lombardo Lemma 4.10:
+- 2.2 ✓ DONE 2026-12-04 (trivial-combinatorics version, no Lemme 4): BakerLean/Laurent/Liouville.lean
+       `Laurent.one_le_of_place_bounds` (product formula ⇒ Liouville, via Mathlib `prod_abs_eq_one`, `mulHeight₁`),
+       `Laurent.one_le_det_liouville`: A i j = z i j · γ₁^{e₁ i j} γ₂^{e₂ i j}, z ∈ ℤ, e_t i j ≤ E_t j, det A ≠ 0 ⇒
+       1 ≤ w₀(det A)^{m₀} · (∏ᵢ √∑ⱼ zᵢⱼ²)^{D−m₀} · H(γ₁)^{∑E₁} · H(γ₂)^{∑E₂}  (H = mulHeight₁, log H = D·h).
+       Also `Matrix.norm_det_le_of_le_mul` (Hadamard with column weights, Hadamard.lean). Std axioms.
+       Remaining for Lemme 6: bound ∏ᵢ √∑ⱼ C(n_j,k_i)² (binomials ≤ b^k-type bound), centring (optional).
+- 2.2-old ✗ Denominator clearing: 𝒟 · (denominators)^{…} ∈ 𝓞 K; general-K version of Lombardo Lemma 4.10:
        log|𝒟| ≥ −(D−1)·(sum of conjugate bounds) − (height terms).  (Liouville inequality for a polynomial in α₁, α₂.)
        Mathlib: Height/NumberField ✓ helps; the GS/Baker fork has `exists_int_smul_isIntegral` and size bounds (AlgSize.lean).
 - 2.3 ✗ (optional, improves constant) Prop 4.11/4.12: p-adic divisibility of the binomial determinant via Smith form.

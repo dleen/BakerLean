@@ -76,3 +76,31 @@ theorem norm_det_le_of_entries (A : Matrix ι ι 𝕜) {M : ℝ} (hA : ∀ i j, 
     _ = (Real.sqrt (Fintype.card ι) * M) ^ Fintype.card ι := by simp
 
 end Matrix
+
+namespace Matrix
+
+/-- Hadamard's inequality with column weights: if `‖A i j‖ ≤ a i j * c j` with `c j > 0`, then
+`‖det A‖ ≤ (∏ i, √(∑ j, (a i j)²)) * ∏ j, c j`. -/
+theorem norm_det_le_of_le_mul (A : Matrix ι ι 𝕜) (a : ι → ι → ℝ) (c : ι → ℝ)
+    (hc : ∀ j, 0 < c j) (hA : ∀ i j, ‖A i j‖ ≤ a i j * c j) :
+    ‖A.det‖ ≤ (∏ i, Real.sqrt (∑ j, a i j ^ 2)) * ∏ j, c j := by
+  set B : Matrix ι ι 𝕜 := A * diagonal fun j ↦ ((c j : ℝ) : 𝕜)⁻¹ with hB
+  have hdet : A.det = B.det * ∏ j, ((c j : ℝ) : 𝕜) := by
+    have hne : ∀ j, ((c j : ℝ) : 𝕜) ≠ 0 := fun j ↦ RCLike.ofReal_ne_zero.mpr (hc j).ne'
+    rw [hB, det_mul, det_diagonal, mul_assoc, ← Finset.prod_mul_distrib]
+    simp only [inv_mul_cancel₀ (hne _), Finset.prod_const_one, mul_one]
+  have hBe : ∀ i j, ‖B i j‖ ≤ a i j := fun i j ↦ by
+    rw [hB, mul_diagonal, norm_mul, norm_inv, RCLike.norm_ofReal, abs_of_pos (hc j),
+      ← div_eq_mul_inv, div_le_iff₀ (hc j)]
+    exact hA i j
+  rw [hdet, norm_mul, norm_prod]
+  simp only [RCLike.norm_ofReal, abs_of_pos (hc _)]
+  refine mul_le_mul_of_nonneg_right ?_ (Finset.prod_nonneg fun j _ ↦ (hc j).le)
+  refine (norm_det_le_prod_norm_rows B).trans ?_
+  gcongr with i
+  rw [EuclideanSpace.norm_eq]
+  apply Real.sqrt_le_sqrt
+  gcongr with j
+  exact hBe i j
+
+end Matrix
