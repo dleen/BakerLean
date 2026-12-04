@@ -31,6 +31,13 @@ Goal: first formalized EFFECTIVE (explicit-constant) lower bound for a linear fo
 - 0.6 ~ Vandermonde ✓ (`Matrix.det_vandermonde`); Legendre's formula ✓ (`Nat.Prime.multiplicity_factorial` etc.).
 
 ### Phase 1: analytic upper bound for interpolation determinants (the heart)
+- 1.0 ✓ DONE 2026-12-04 (disc version, chosen instead of Bernstein ellipses for v1 because Mathlib has no
+       Laurent-series theory; costs only constants): baker-lean/BakerLean/Laurent/DetSchwarz.lean
+       `Laurent.norm_det_le`: φ_i entire, |φ_i| ≤ M_i on |w| ≤ R, |ζ_j| ≤ r ⇒
+       |det(φ_i(ζ_j))| ≤ ν!·∏M_i·(r/R)^{ν(ν−1)/2}. Also `analyticOrderAt_det_ge` (order ≥ C(ν,2)) and
+       `norm_le_of_le_analyticOrderAt` (Schwarz lemma of order C). Std axioms.
+       Next for Phase 1: the variant Laurent actually uses (points z_j real or in a disc, functions
+       z^k e^{λz}), and the power-series-in-Λ expansion (Lombardo 4.14/4.21) or a direct substitute.
 - 1.1 ~ Chebyshev polynomials ✓ (`Polynomial.Chebyshev.T`); need T_j((w+w⁻¹)/2) = (wʲ+w⁻ʲ)/2 ✗ (easy from cos identity).
 - 1.2 ✗ Bernstein ellipse E_q := image of |w| = q under w ↦ (w+w⁻¹)/2; annulus q⁻¹ ≤ |w| ≤ q maps inside.
 - 1.3 ✗ Lemma 3.3 (Chebyshev coefficients): |f| ≤ M on E_q ⇒ f = Σ a_j T_j on [−1,1], |a₀| ≤ M, |a_j| ≤ 2M q^{−j}.
