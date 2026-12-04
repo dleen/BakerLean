@@ -10,7 +10,9 @@ import BakerLean.Laurent.TwoThree
 `2^x - 3^y = c` with `0 < |c| ≤ 10^6`. Here we bring this down to `y ≤ 36`
 (`Laurent.two_pow_sub_three_pow_small`), which is small enough to finish particular equations by
 direct computation (`Laurent.two_pow_sub_three_pow_eq_five`, and the cases
-`c = 1, -1, 7, 13`). Each of these `c` has exactly two solutions.
+`c = 1, -1, 7, 13`). Each of these `c` has exactly two solutions, and they are the only `c` with
+`0 < |c| ≤ 10^6` having two: so every such equation has at most two solutions
+(`Laurent.two_pow_sub_three_pow_at_most_two`).
 
 The reduction is the homogeneous case of the Baker–Davenport method. Let `p/q` be the convergent
 `103768467013 / 65470613321` of `log 3 / log 2`; then `q > 10^10` and
@@ -220,5 +222,86 @@ theorem two_pow_sub_three_pow_eq_thirteen (x y : ℕ) :
   constructor
   · rintro ⟨h, -⟩; simpa using h
   · rintro (h | h) <;> simp only [Prod.mk.injEq] at h <;> obtain ⟨rfl, rfl⟩ := h <;> simp
+
+/-! ### At most two solutions -/
+
+/-- The pairs with `|2^x - 3^y| ≤ 10^6` and `x ≤ 57`, `y ≤ 36` have `x ≤ 22`, `y ≤ 14`. -/
+lemma small_grid : ∀ x < 58, ∀ y < 37, 2 ^ x ≤ 3 ^ y + 10 ^ 6 → 3 ^ y ≤ 2 ^ x + 10 ^ 6 →
+    x < 23 ∧ y < 15 := by
+  decide +kernel
+
+set_option synthInstance.maxSize 2000 in
+set_option synthInstance.maxHeartbeats 200000 in
+/-- The coincidences `2^x₁ - 3^y₁ = 2^x₂ - 3^y₂` with `x₁ < x₂ ≤ 22`, `y₁ < y₂ ≤ 14`. -/
+lemma grid_coincidences : ∀ y₂ : ℕ, y₂ < 15 → ∀ y₁ : ℕ, y₁ < y₂ → ∀ x₂ : ℕ, x₂ < 23 →
+    ∀ x₁ : ℕ, x₁ < x₂ →
+    2 ^ x₁ + 3 ^ y₂ = 2 ^ x₂ + 3 ^ y₁ →
+      (x₁, y₁) ∈ [(1, 0), (3, 0), (1, 1), (3, 1), (4, 1)] := by
+  decide +kernel
+
+/-- A solution of `2^x - 3^y = c` with `0 < |c| ≤ 10^6` has `x ≤ 22` and `y ≤ 14`. -/
+lemma two_pow_sub_three_pow_grid {x y : ℕ} {c : ℤ} (hc0 : c ≠ 0) (hc : |c| ≤ 10 ^ 6)
+    (h : (2 : ℤ) ^ x - 3 ^ y = c) : x < 23 ∧ y < 15 := by
+  obtain ⟨hy, hx⟩ := two_pow_sub_three_pow_small x y c hc0 hc h
+  obtain ⟨h1, h2⟩ := abs_le.mp hc
+  refine small_grid x (by omega) y (by omega) ?_ ?_
+  · have : (2 : ℤ) ^ x ≤ 3 ^ y + 10 ^ 6 := by linarith
+    exact_mod_cast this
+  · have : (3 : ℤ) ^ y ≤ 2 ^ x + 10 ^ 6 := by linarith
+    exact_mod_cast this
+
+/-- If `2^x - 3^y = c` (`0 < |c| ≤ 10^6`) has two different solutions, then
+`c ∈ {1, -1, 5, 7, 13}`. -/
+lemma eq_of_two_solutions {x₁ y₁ x₂ y₂ : ℕ} {c : ℤ} (hc0 : c ≠ 0) (hc : |c| ≤ 10 ^ 6)
+    (h₁ : (2 : ℤ) ^ x₁ - 3 ^ y₁ = c) (h₂ : (2 : ℤ) ^ x₂ - 3 ^ y₂ = c)
+    (hne : (x₁, y₁) ≠ (x₂, y₂)) : c = 1 ∨ c = -1 ∨ c = 5 ∨ c = 7 ∨ c = 13 := by
+  -- reduce to `y₁ < y₂`
+  wlog hy : y₁ < y₂ generalizing x₁ y₁ x₂ y₂
+  · rcases lt_or_eq_of_le (not_lt.mp hy) with hy | hy
+    · exact this h₂ h₁ (Ne.symm hne) hy
+    · subst hy
+      have : (2 : ℤ) ^ x₁ = 2 ^ x₂ := by linarith
+      have := Nat.pow_right_injective (le_refl 2) (by exact_mod_cast this : 2 ^ x₁ = 2 ^ x₂)
+      exact absurd (by rw [this]) hne
+  have hx : x₁ < x₂ := by
+    have : (3 : ℤ) ^ y₁ < 3 ^ y₂ := pow_lt_pow_right₀ (by norm_num) hy
+    have : (2 : ℤ) ^ x₁ < 2 ^ x₂ := by linarith
+    exact (pow_lt_pow_iff_right₀ (by norm_num)).mp this
+  obtain ⟨hx₂, hy₂⟩ := two_pow_sub_three_pow_grid hc0 hc h₂
+  have hsum : 2 ^ x₁ + 3 ^ y₂ = 2 ^ x₂ + 3 ^ y₁ := by
+    have : (2 : ℤ) ^ x₁ + 3 ^ y₂ = 2 ^ x₂ + 3 ^ y₁ := by linarith
+    exact_mod_cast this
+  have hmem := grid_coincidences y₂ hy₂ y₁ hy x₂ hx₂ x₁ hx hsum
+  simp only [List.mem_cons, Prod.mk.injEq, List.not_mem_nil, or_false] at hmem
+  rcases hmem with
+    ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
+    norm_num at h₁ <;> simp [← h₁]
+
+/-- **At most two solutions.** For every `c` with `0 < |c| ≤ 10^6`, the equation
+`2^x - 3^y = c` has at most two solutions `(x, y) ∈ ℕ²`. -/
+theorem two_pow_sub_three_pow_at_most_two {c : ℤ} (hc0 : c ≠ 0) (hc : |c| ≤ 10 ^ 6)
+    {x₁ y₁ x₂ y₂ x₃ y₃ : ℕ}
+    (h₁ : (2 : ℤ) ^ x₁ - 3 ^ y₁ = c) (h₂ : (2 : ℤ) ^ x₂ - 3 ^ y₂ = c)
+    (h₃ : (2 : ℤ) ^ x₃ - 3 ^ y₃ = c) :
+    (x₁, y₁) = (x₂, y₂) ∨ (x₁, y₁) = (x₃, y₃) ∨ (x₂, y₂) = (x₃, y₃) := by
+  by_contra hne
+  push Not at hne
+  obtain ⟨n12, n13, n23⟩ := hne
+  rcases eq_of_two_solutions hc0 hc h₁ h₂ n12 with rfl | rfl | rfl | rfl | rfl
+  · rw [two_pow_sub_three_pow_eq_one] at h₁ h₂ h₃
+    rcases h₁ with e1 | e1 <;> rcases h₂ with e2 | e2 <;> rcases h₃ with e3 | e3 <;>
+      simp_all
+  · rw [two_pow_sub_three_pow_eq_neg_one] at h₁ h₂ h₃
+    rcases h₁ with e1 | e1 <;> rcases h₂ with e2 | e2 <;> rcases h₃ with e3 | e3 <;>
+      simp_all
+  · rw [two_pow_sub_three_pow_eq_five] at h₁ h₂ h₃
+    rcases h₁ with e1 | e1 <;> rcases h₂ with e2 | e2 <;> rcases h₃ with e3 | e3 <;>
+      simp_all
+  · rw [two_pow_sub_three_pow_eq_seven] at h₁ h₂ h₃
+    rcases h₁ with e1 | e1 <;> rcases h₂ with e2 | e2 <;> rcases h₃ with e3 | e3 <;>
+      simp_all
+  · rw [two_pow_sub_three_pow_eq_thirteen] at h₁ h₂ h₃
+    rcases h₁ with e1 | e1 <;> rcases h₂ with e2 | e2 <;> rcases h₃ with e3 | e3 <;>
+      simp_all
 
 end Laurent

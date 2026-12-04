@@ -36,7 +36,7 @@ Laurent (2008), with a much worse constant (`C ≈ 4·10⁴` against Laurent's �
 | `BakerLean/Laurent/Counting.lean`, `Explicit.lean` | Distinctness lemmas; explicit/closed-form bounds `linearForm_lower_bound_explicit`, `_closed` |
 | `BakerLean/Laurent/LiouvilleBound.lean`, `General.lean` | Liouville bound for small `b`; the main result above |
 | `BakerLean/Laurent/TwoThree.lean` | Application: `2^x - 3^y = c` with `0 < \|c\| ≤ 10^6` forces `y < 10^10` (`Laurent.two_pow_sub_three_pow_bound`) |
-| `BakerLean/Laurent/TwoThreeReduce.lean` | Reduction: then `y ≤ 36`, `x ≤ 57` (`Laurent.two_pow_sub_three_pow_small`, via the convergent `103768467013/65470613321` of `log 3/log 2`, certified by log series); all solutions for `c = 5, 1, -1, 7, 13` (`Laurent.two_pow_sub_three_pow_eq_five`, ...) |
+| `BakerLean/Laurent/TwoThreeReduce.lean` | Reduction: then `y ≤ 36`, `x ≤ 57` (`Laurent.two_pow_sub_three_pow_small`, via the convergent `103768467013/65470613321` of `log 3/log 2`, certified by log series); all solutions for `c = 5, 1, -1, 7, 13` (`Laurent.two_pow_sub_three_pow_eq_five`, ...); **at most two solutions for every `0 < \|c\| ≤ 10^6`** (`Laurent.two_pow_sub_three_pow_at_most_two`) |
 
 All results depend only on the standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
 The constant is far from optimal; the plan is in `BLUEPRINT.md`.
