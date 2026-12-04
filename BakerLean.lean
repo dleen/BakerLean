@@ -21,3 +21,5 @@ import BakerLean.Multi.Kummer
 import BakerLean.Multi.Liouville
 import BakerLean.Multi.ApproxSchwarz
 import BakerLean.Multi.Descent
+import BakerLean.Multi.ExpPoly
+import BakerLean.Multi.Stage
