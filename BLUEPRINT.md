@@ -79,6 +79,12 @@ Goal: first formalized EFFECTIVE (explicit-constant) lower bound for a linear fo
        `main_inequality` and `linearForm_lower_bound`: if (2C₀a)^{m₀}·A^{D−m₀}·H(α₁)^{(L−1)(R−1)KL}·H(α₂)^{(L−1)(S−1)KL} < 1
        with a = (X/ρ)^{C(KL,2)}, C₀ = (KL)!∏(ρ+k)^k/k!·e^{ℓ|λ₁|ρ/b₂}, A = ∏√(KL)X^k/k!, X ≥ (R−1)b₂+(S−1)b₁,
        then KL(L−1)(S−1)|Λ|/b₂ > min(a/2, 1). Also Analytic.lean `norm_binomialInterpolationDet_le`.
+- 4.1b ✓ DONE 2026-12-04 REFINED (Laurent's shape): DetSchwarzConst.lean (Schwarz lemma with constant columns,
+       `norm_det_mul_exp_le_refined`: 2δ ≤ (r/R)^ν ⇒ |det(φ_i(ζ_j)e^{E_ij})| ≤ 2^ν ν!∏M (r/R)^{C(ν,2)}),
+       Refined.lean `linearForm_lower_bound_refined`: if (2^ν C₀ a)^{m₀}·A^{D−m₀}·H₁^{…}·H₂^{…} < 1 then
+       (L−1)(S−1)|Λ|/b₂ > min((X/ρ)^ν/2, 1).  The crude 4.1 only gives |Λ| ≳ (X/ρ)^{ν²/2} (useless shape).
+       Feasibility (scripts/feas2.py, D=1, α=2,3, b₁=b₂=b): hparam satisfiable, −log|Λ| ≤ C (log b)² log2 log3 with
+       C ≈ 620–710 for b = 10³…10¹² (Laurent: 25.2). Shape confirmed.
 - 4.1-old ✗ Main technical theorem: parameters + inequality (Phase-2 lower > Phase-1 upper) ⇒ contradiction unless
        |Λ| ≥ explicit bound.  (Lombardo §4.4, unread.)
 - 4.2 ✗ Corollary: choose K, L, R, S, q's as functions of D, log A_i, b′; verify inequalities (real analysis, `nlinarith`,
