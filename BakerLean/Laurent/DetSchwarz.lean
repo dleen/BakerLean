@@ -183,7 +183,7 @@ theorem analyticOrderAt_det_ge (φ : Fin ν → ℂ → ℂ) (hφ : ∀ i, Diffe
     funext z
     simp only [Pi.add_apply, det_apply, of_apply, hsplit, Units.smul_def, zsmul_eq_mul]
     rw [← sum_add_distrib]
-    exact sum_congr rfl fun σ _ => by push_cast; ring
+    exact sum_congr rfl fun σ _ => by ring
   rw [hΔ]
   refine le_trans (le_min ?_ ?_) le_analyticOrderAt_add
   · exact order_det_poly N c ζ

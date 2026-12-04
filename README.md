@@ -15,6 +15,7 @@ which as far as we know has not been formalized.
 | `BakerLean/Laurent/CauchyBinet.lean` | Cauchy–Binet formula `Matrix.det_mul_eq_sum_subsets` |
 | `BakerLean/Laurent/Hadamard.lean` | Hadamard's inequality `Matrix.norm_det_le_prod_norm_rows`, `Matrix.norm_det_le_of_entries` |
 | `BakerLean/Laurent/Analytic.lean` | Analytic upper bound for Laurent's interpolation determinant `Laurent.norm_interpolationDet_le` (Λ-perturbation of the Schwarz bound) |
+| `BakerLean/Laurent/ZeroLemma.lean` | LMN 1995 zero lemma: Lemme 1 `Laurent.exists_det_pow_ne_zero`, Proposition 1 `Laurent.zero_lemma`, Lemme 5 `Laurent.rows_independent` |
 | `BakerLean/Laurent/DetSchwarz.lean` | Interpolation-determinant lemma `Laurent.norm_det_le`: `‖det (φ_i (ζ_j))‖ ≤ ν! ∏ M_i (r/R)^(ν(ν-1)/2)` |
 
 All results depend only on the standard axioms (`propext`, `Classical.choice`, `Quot.sound`).

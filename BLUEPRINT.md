@@ -94,3 +94,43 @@ Phase 0 ~1.5k lines, Phase 1 ~4k, Phase 2 ~1.5k, Phase 3 ~2k, Phase 4 ~2k: ≈ 1
 - Exact general statement of Laurent 2008 Thm 1 / Cor 1 (need PDF).
 - Whether Lombardo's corrected analytic lemma changes Laurent's constants (Lombardo claims stronger bounds possible).
 - Lean version: build on upstream Mathlib (for upstreaming) — not on the baker fork.
+
+## Laurent 2008 read (papers/aa133-4-03.pdf, text in papers/aa133-4-03.txt), 2026-12-04
+- Thm 1 (general, params K≥2, L, R1,R2,S1,S2, ϱ>1, 1/3≤µ≤1): if (1) Card{α1^r α2^s: r<R1,s<S1} ≥ L and
+  Card{r b2+s b1: r<R2,s<S2} > (K−1)L, and (2) K(σL−1)logϱ − (D+1)log N − D(K−1)log b − gL(R a1+S a2) > ε(N),
+  then |Λ'| > ϱ^{−µKL}. N=KL, R=R1+R2−1, S=S1+S2−1, g=1/4−N/(12RS), σ=(1+2µ−µ²)/2,
+  b=((R−1)b2+(S−1)b1)/2·(∏_{k<K} k!)^{−2/(K²−K)}, a_i ≥ ϱ|log α_i| − log|α_i| + 2D h(α_i), D=[Q(α):Q]/[R(α):R].
+- Matrix: entries C(r b2+s b1, k)·α1^{ℓr}α2^{ℓs} (BINOMIAL, needed for integrality); rows (k,ℓ), cols (r,s).
+- Rank (stage 3) = [LMN 1995, Lemme 5]; arithmetic lower bound (stage 2, Lemma 1 here) = [LMN 1995, Lemme 6].
+  BOTH ARE ONLY CITED in Laurent 2008 → LMN 1995 (J. Number Theory 55, 285–321) is still needed.
+- Analytic part (Lemma 2–4) is self-contained here: centring η, λ_i = ℓ_i − (L−1)/2, expansion of e^{λ_i s_j Λ/b2}
+  in power series, Schwarz on each Δ_n (multiplicity Σ C(ν_k,2)), combinatorial Lemma 3. Our Analytic.lean is the
+  µ=1-type crude version (first-order perturbation); Laurent's Lemma 2 is the refinement for better constants.
+- Thm 2 / Cor 1-2: parameter choice (L in (8), k root of UX²−VX−W, K=1+⌊kLa1a2⌋, R_i,S_i as √ formulas),
+  Liouville inequality for the small-b'' case (Waldschmidt Exercise 3.7.b). Cor 1: log|Λ| ≥ −C1 D⁴ (max{log b'+0.21, m/D, 1})² log A1 log A2.
+
+## LMN 1995 read (papers/Formes-lin-aires-...pdf, scanned; page images in papers/lmn/pNN.png), 2026-12-04
+STAGE 3 (non-vanishing) — ✓ DONE 2026-12-04 in BakerLean/Laurent/ZeroLemma.lean (exists_det_pow_ne_zero, zero_lemma,
+  rows_independent; std axioms; hypotheses α₁, α₂ ≠ 0; Lemme 1 proved via 'nonzero poly of degree < L has < L roots').
+  Remaining for assembly: rows independent ⇒ some N×N minor ≠ 0 (column selection).
+  Original notes (pp. 290–291, 296):
+- Lemme 1: 0 ≤ K₁ < … < K_n < L, set 𝓔 ⊂ ℂ with ≥ L points ⇒ ∃ a₁..a_n ∈ 𝓔 with det(a_j^{K_i}) ≠ 0.
+  (Induction on n; P(z) = det(...z^{K_i}) = A z^{K_n} + … has the n−1 chosen points as roots, deg Q = K_n−(n−1) < L−(n−1).)
+- Prop 1 (Nesterenko zero lemma): K, L, R1,R2,S1,S2 ≥ 1, R=R1+R2−1, S=S1+S2−1, β ∈ ℂ. If
+  (3.1) Card{α1^r α2^s : r<R1, s<S1} ≥ L and (3.2) Card{r+sβ : r<R2, s<S2} > (K−1)L, then for every nonzero
+  P ∈ ℂ[X,Y] with deg_X ≤ K−1, deg_Y ≤ L−1, some P(r+sβ, α1^r α2^s) (r<R, s<S) is ≠ 0.
+  Proof: P = Σ Q_i(X) Y^{K_i}; Lemme 1 picks 𝓛 ⊂ {(r,s): r<R1,s<S1}, |𝓛|=n, B = det((α1^rα2^s)^{K_i}) ≠ 0;
+  Δ(X) = det(Q_i(X+r+sβ)(α1^rα2^s)^{K_i}) has leading coeff b₁…b_n B ≠ 0, degree Σ m_i ≤ n(K−1) ≤ (K−1)L;
+  Cramer: Y^{K_i}Δ(X) = Σ P_{r,s}(X,Y) S_{r,s}(X) ⇒ Δ(r0+s0β) = 0 for r0<R2, s0<S2 ⇒ too many roots.
+- Lemme 5: under (1) the KL×RS matrix (C(rb2+sb1,k) α1^{ℓr} α2^{ℓs}) has rank KL (rows dependent ⇒ such P vanishes).
+  (Uses β = b1/b2 after scaling X; binomials span polynomials of degree < K.)
+STAGE 2 (arithmetic lower bound) — Lemme 6 (pp. 297–299):
+- log|Δ| ≥ −(D−1)/2·N log N + (M1+G1)log|α1| + (M2+G2)log|α2| − 2DG1 h(α1) − 2DG2 h(α2) − ½(D−1)(K−1)N log b,
+  g = 1/4 − N/(12RS), G1 = gLRN/2, G2 = gLSN/2, M1 = (L−1)Σr_j/2, M2 = (L−1)Σs_j/2.
+- Ingredients: P(X,Y) = Σ_σ sg(σ) ∏ C(r_{σ(i)}b2+s_{σ(i)}b1, k_i) X^{Σ ℓ_i r_σ(i)} Y^{Σ ℓ_i s_σ(i)}, Δ = P(α1,α2);
+  sup-norm |P| on the torus ≤ N^{N/2} b^{(K−1)N/2} via Hadamard (our Hadamard.lean!) after centring η;
+  Lemme 4 (combinatorial: M − G ≤ Σ ℓ_ν r_ν ≤ M + G, uses Lemme 2, 3 and Lemma 3 of Laurent 1994 [2]);
+  Liouville inequality |Q(γ1,γ2)| ≥ |Q|^{−(D−1)} max(1,|γ1|)^{d1}… exp(−D(d1 h(γ1)+d2 h(γ2))) (Waldschmidt book
+  ch. 3 ex. 1–4; product formula). This Liouville inequality is the main missing Mathlib piece for stage 2.
+- Simplification option for v1: Lemme 4 only improves constants (G vs trivial bound LRN/2·…): could use the trivial
+  bound |Σ ℓ r − M| ≤ (L−1)(R−1)N/2 first.
