@@ -14,11 +14,11 @@ which as far as we know has not been formalized.
 elements of a number field `K` of degree `D`, not roots of unity, `λᵢ` logarithms of their images at an
 infinite place, `b₁, b₂ ∈ ℕ` with `Λ = b₂ λ₂ - b₁ λ₁ ≠ 0`, and `aᵢ ≥ 1` with `log H(αᵢ) ≤ aᵢ`,
 `|λᵢ| + 1 ≤ aᵢ` (`H` = non-normalised multiplicative height, so `log H = D h`). If `E ≥ 0` and
-`M bᵢ ≤ e^E` with `M = 65 e⁴ (7 + 2DE) a₁ a₂`, then
+`M bᵢ ≤ e^E` with `M = 451 (4 + DE) a₁ a₂`, then
 
-    |Λ| ≥ exp(-(3 M (7 + 2DE + a₁ + a₂) + D + 1)).
+    |Λ| ≥ exp(-(1015 (4 + DE)² a₁ a₂ + 2 M (a₁ + a₂) + D + 1)).
 
-`linearForm_lower_bound_effective'` takes `E = 2 log(585 e⁴ D a₁ a₂ (max(b₁,b₂) + 1))`.
+`linearForm_lower_bound_effective'` takes `E = 2 log(2255 D a₁ a₂ (max(b₁,b₂) + 1))`.
 For large `b` this is `log|Λ| ≥ -C D² a₁ a₂ (log b)²`, i.e. the shape `D⁴ h₁ h₂ (log b)²` of
 Laurent (2008), with a much worse constant (`C ≈ 4·10⁴` against Laurent's ≈ 25).
 
