@@ -118,7 +118,9 @@ Phase 0 ~1.5k lines, Phase 1 ~4k, Phase 2 ~1.5k, Phase 3 ~2k, Phase 4 ~2k: ≈ 1
 ## LMN 1995 read (papers/Formes-lin-aires-...pdf, scanned; page images in papers/lmn/pNN.png), 2026-12-04
 STAGE 3 (non-vanishing) — ✓ DONE 2026-12-04 in BakerLean/Laurent/ZeroLemma.lean (exists_det_pow_ne_zero, zero_lemma,
   rows_independent; std axioms; hypotheses α₁, α₂ ≠ 0; Lemme 1 proved via 'nonzero poly of degree < L has < L roots').
-  Remaining for assembly: rows independent ⇒ some N×N minor ≠ 0 (column selection).
+  ✓ DONE 2026-12-04 (BakerLean/Laurent/Minor.lean): `laurentMatrix` (rows (k,ℓ) : Fin K × Fin L, cols (r,s)),
+  `laurentMatrix_rows_independent`, `Matrix.exists_det_submatrix_ne_zero`, `exists_laurent_minor_ne_zero`.
+  Arithmetic.lean `one_le_laurent_minor`: Liouville bound for that nonzero minor over a number field.
   Original notes (pp. 290–291, 296):
 - Lemme 1: 0 ≤ K₁ < … < K_n < L, set 𝓔 ⊂ ℂ with ≥ L points ⇒ ∃ a₁..a_n ∈ 𝓔 with det(a_j^{K_i}) ≠ 0.
   (Induction on n; P(z) = det(...z^{K_i}) = A z^{K_n} + … has the n−1 chosen points as roots, deg Q = K_n−(n−1) < L−(n−1).)
