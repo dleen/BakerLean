@@ -25,3 +25,5 @@ import BakerLean.Multi.ExpPoly
 import BakerLean.Multi.Stage
 import BakerLean.Multi.Iterate
 import BakerLean.Multi.Siegel
+import BakerLean.Multi.Params
+import BakerLean.Multi.Main

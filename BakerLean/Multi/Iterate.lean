@@ -60,14 +60,14 @@ lemma van_mono {T T' : Fin n → ℕ} {c : (Fin n → ℕ) → ℤ}
 /-- **The iteration.** -/
 theorem false_of_iterate (hpos : ∀ j, 0 < α j)
     (hK : ∀ J : Finset (Fin n), J.Nonempty → ¬ IsSquare (∏ j ∈ J, α j))
-    {T₀ : Fin n → ℕ} {C : ℤ} {K₀ S m I : ℕ} (hI : ∀ j, T₀ j ≤ 2 ^ I) (hKI : I * m < K₀)
+    {T₀ : Fin n → ℕ} {C : ℝ} {K₀ S m I : ℕ} (hI : ∀ j, T₀ j ≤ 2 ^ I) (hKI : I * m < K₀)
     (hS : 0 < S)
-    (hstage : ∀ i < I, ∀ c : (Fin n → ℕ) → ℤ, (∀ t, |c t| ≤ C) →
+    (hstage : ∀ i < I, ∀ c : (Fin n → ℕ) → ℤ, (∀ t, |(c t : ℝ)| ≤ C) →
       (∀ t, c t ≠ 0 → t ∈ box (halve^[i] T₀)) →
       Van A α (halve^[i] T₀) c (K₀ - i * m) S → HVan A α (halve^[i] T₀) c (K₀ - (i + 1) * m) S)
-    {c₀ : (Fin n → ℕ) → ℤ} (hC : ∀ t, |c₀ t| ≤ C) (hsupp : ∀ t, c₀ t ≠ 0 → t ∈ box T₀)
+    {c₀ : (Fin n → ℕ) → ℤ} (hC : ∀ t, |(c₀ t : ℝ)| ≤ C) (hsupp : ∀ t, c₀ t ≠ 0 → t ∈ box T₀)
     {t₀ : Fin n → ℕ} (ht₀ : c₀ t₀ ≠ 0) (hV : Van A α T₀ c₀ K₀ S) : False := by
-  have claim : ∀ i ≤ I, ∃ c : (Fin n → ℕ) → ℤ, (∀ t, |c t| ≤ C) ∧
+  have claim : ∀ i ≤ I, ∃ c : (Fin n → ℕ) → ℤ, (∀ t, |(c t : ℝ)| ≤ C) ∧
       (∀ t, c t ≠ 0 → t ∈ box (halve^[i] T₀)) ∧ (∃ t, c t ≠ 0) ∧
       Van A α (halve^[i] T₀) c (K₀ - i * m) S := by
     intro i
