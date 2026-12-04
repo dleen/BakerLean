@@ -23,3 +23,5 @@ import BakerLean.Multi.ApproxSchwarz
 import BakerLean.Multi.Descent
 import BakerLean.Multi.ExpPoly
 import BakerLean.Multi.Stage
+import BakerLean.Multi.Iterate
+import BakerLean.Multi.Siegel
