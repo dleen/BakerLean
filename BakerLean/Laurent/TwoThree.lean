@@ -14,7 +14,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 This is the first ("Baker") step of solving such an equation: `Λ = x log 2 - y log 3` is tiny
 because `2^x / 3^y = 1 + c / 3^y`, while `Laurent.linearForm_lower_bound_effective'` (over `ℚ`)
 says `|Λ|` cannot be that small once `y` is large. The second step, reducing `10^10` to the
-actual solutions, is not done here.
+actual solutions, is in `BakerLean.Laurent.TwoThreeReduce`.
 -/
 
 open Real NumberField Height
