@@ -36,7 +36,12 @@ Goal: first formalized EFFECTIVE (explicit-constant) lower bound for a linear fo
        `Laurent.norm_det_le`: φ_i entire, |φ_i| ≤ M_i on |w| ≤ R, |ζ_j| ≤ r ⇒
        |det(φ_i(ζ_j))| ≤ ν!·∏M_i·(r/R)^{ν(ν−1)/2}. Also `analyticOrderAt_det_ge` (order ≥ C(ν,2)) and
        `norm_le_of_le_analyticOrderAt` (Schwarz lemma of order C). Std axioms.
-       Next for Phase 1: the variant Laurent actually uses (points z_j real or in a disc, functions
+- 1.0b ✓ DONE 2026-12-04: BakerLean/Laurent/Analytic.lean `Laurent.norm_interpolationDet_le`:
+       entries (r b₂+s b₁)^k exp(ℓ(rλ₁+sλ₂)) (complex logs allowed), |x_j| ≤ X ≤ ρ, ν·δ ≤ 1 with
+       δ = Lmax·Smax·|Λ|/b₂ ⇒ |Δ| ≤ ν!·∏ ρ^{k_i} e^{ℓ_i|λ₁|ρ/b₂}·((X/ρ)^{C(ν,2)} + 2νδ).
+       (Perturbation lemma `norm_det_mul_exp_sub_le`.) Points not centred (X = max x_j): costs a constant;
+       centring x_j − Z is a later refinement. PHASE 1 (v1) COMPLETE.
+       Old note — Next for Phase 1: the variant Laurent actually uses (points z_j real or in a disc, functions
        z^k e^{λz}), and the power-series-in-Λ expansion (Lombardo 4.14/4.21) or a direct substitute.
 - 1.1 ~ Chebyshev polynomials ✓ (`Polynomial.Chebyshev.T`); need T_j((w+w⁻¹)/2) = (wʲ+w⁻ʲ)/2 ✗ (easy from cos identity).
 - 1.2 ✗ Bernstein ellipse E_q := image of |w| = q under w ↦ (w+w⁻¹)/2; annulus q⁻¹ ≤ |w| ≤ q maps inside.
