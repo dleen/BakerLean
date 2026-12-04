@@ -9,3 +9,4 @@ import BakerLean.Laurent.Arithmetic
 import BakerLean.Laurent.Main
 import BakerLean.Laurent.DetSchwarzConst
 import BakerLean.Laurent.Refined
+import BakerLean.Laurent.Simple
