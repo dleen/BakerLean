@@ -35,7 +35,7 @@ lemma order_det_poly_const (N : ℕ) (c : Fin ν → Fin N → ℂ) (ζ : Fin ν
   have hfac : ∀ z : ℂ, (of fun i j =>
       if j ∈ T then B i j else ∑ k : Fin N, c i k * (z * ζ j) ^ (k : ℕ)) = U z * W := by
     intro z; ext i j
-    simp only [of_apply, mul_apply, Fintype.sum_sum_type, U, W, Sum.elim_inl, Sum.elim_inr]
+    simp only [Matrix.mul_apply, of_apply, Fintype.sum_sum_type, U, W, Sum.elim_inl, Sum.elim_inr]
     by_cases hj : j ∈ T
     · simp [hj]
     · simp only [hj, if_false, and_false, mul_zero, sum_const_zero, add_zero]
@@ -169,7 +169,7 @@ theorem norm_det_le_factorial_mul_prod_mul (A : Matrix (Fin ν) (Fin ν) ℂ) (M
     have hs : ‖((Equiv.Perm.sign σ : ℤ) : ℂ)‖ = 1 := by
       rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with h | h <;> simp [h]
     rw [hs, one_mul, ← Equiv.prod_comp σ M, ← prod_mul_distrib]
-    exact prod_le_prod (fun i _ => norm_nonneg _) fun i _ => hA (σ i) i
+    exact prod_le_prod₀ (fun i _ => norm_nonneg _) fun i _ => hA (σ i) i
   refine (sum_le_sum fun σ _ => hterm σ).trans ?_
   simp [Fintype.card_perm]
 

@@ -80,7 +80,7 @@ theorem one_le_of_place_bounds {β : K} (hβ : β ≠ 0) (w₀ : InfinitePlace K
       Nat.add_sub_cancel_left]
   -- bound the finite part
   have hF : ∏ᶠ v : FinitePlace K, v β ≤ ∏ᶠ v : FinitePlace K, gauge v γ₁ γ₂ a b :=
-    finprod_le_finprod (FinitePlace.hasFiniteMulSupport hβ) (fun v ↦ by positivity)
+    finprod_le_finprod₀ (FinitePlace.hasFiniteMulSupport hβ) (fun v ↦ by positivity)
       ((hasFiniteMulSupport_max_finitePlace γ₁).pow a |>.mul
         ((hasFiniteMulSupport_max_finitePlace γ₂).pow b)) hfin
   -- bound the infinite part
@@ -122,9 +122,9 @@ theorem abv_det_le_of_isNonarchimedean {F : Type*} [Field F] {ι : Type*} [Finty
   refine (hv.apply_sum_univ_le).trans (ciSup_le fun σ ↦ ?_)
   rw [map_mul, map_prod]
   calc v (((Equiv.Perm.sign σ : ℤ) : F)) * ∏ i, v (A (σ i) i) ≤ 1 * ∏ j, c j := by
-        refine mul_le_mul hv.apply_intCast_le_one ?_ (Finset.prod_nonneg fun i _ ↦ v.nonneg _)
-          zero_le_one
-        exact Finset.prod_le_prod (fun i _ ↦ v.nonneg _) fun i _ ↦ hA (σ i) i
+        refine mul_le_mul (hv.apply_intCast_le_one (by simp) (by simp) (by simp)) ?_
+          (Finset.prod_nonneg fun i _ ↦ v.nonneg _) zero_le_one
+        exact Finset.prod_le_prod₀ (fun i _ ↦ v.nonneg _) fun i _ ↦ hA (σ i) i
     _ = ∏ j, c j := one_mul _
 
 omit [Field K] [NumberField K] in
@@ -157,7 +157,7 @@ theorem one_le_det_liouville {ι : Type*} [Fintype ι] [DecidableEq ι] (A : Mat
     calc v.val (z i j) * v.val γ₁ ^ e₁ i j * v.val γ₂ ^ e₂ i j
         ≤ 1 * max (v γ₁) 1 ^ E₁ j * max (v γ₂) 1 ^ E₂ j := by
           gcongr
-          · exact hv.apply_intCast_le_one
+          · exact hv.apply_intCast_le_one (by simp) (by simp) (by simp)
           · exact pow_le_max_pow v (fun x ↦ (v.val.nonneg x)) γ₁ (he₁ i j)
           · exact pow_le_max_pow v (fun x ↦ (v.val.nonneg x)) γ₂ (he₂ i j)
       _ = gauge v γ₁ γ₂ (E₁ j) (E₂ j) := by simp [gauge]

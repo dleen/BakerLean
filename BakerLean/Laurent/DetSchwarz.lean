@@ -113,7 +113,7 @@ lemma order_det_poly (N : ℕ) (c : Fin ν → Fin N → ℂ) (ζ : Fin ν → �
   have hfac : ∀ z : ℂ, (of fun i j => ∑ k : Fin N, c i k * (z * ζ j) ^ (k : ℕ)) =
       (of fun i (k : Fin N) => c i k * z ^ (k : ℕ)) * (of fun (k : Fin N) j => ζ j ^ (k : ℕ)) := by
     intro z; ext i j
-    simp only [of_apply, mul_apply, mul_pow]
+    simp only [Matrix.mul_apply, of_apply, mul_pow]
     exact sum_congr rfl fun k _ => by ring
   have hexp : ∀ z : ℂ, det (of fun i j => ∑ k : Fin N, c i k * (z * ζ j) ^ (k : ℕ)) =
       ∑ f : Fin ν → Fin N, if Function.Injective f then
@@ -254,7 +254,7 @@ theorem norm_det_le_factorial_mul_prod (A : Matrix (Fin ν) (Fin ν) ℂ) (M : F
     have hs : ‖((Equiv.Perm.sign σ : ℤ) : ℂ)‖ = 1 := by
       rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with h | h <;> simp [h]
     rw [hs, one_mul, ← Equiv.prod_comp σ M]
-    exact prod_le_prod (fun i _ => norm_nonneg _) fun i _ => hA (σ i) i
+    exact Finset.prod_le_prod₀ (fun i _ => norm_nonneg _) fun i _ => hA (σ i) i
   refine (sum_le_sum fun σ _ => hterm σ).trans ?_
   simp [Fintype.card_perm]
 

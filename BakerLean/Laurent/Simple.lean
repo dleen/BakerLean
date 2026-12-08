@@ -40,7 +40,7 @@ lemma prod_binom_exp_le (K L : ℕ) {ρ t b : ℝ} (hρ : 0 < ρ) :
   calc ∏ i : Fin K × Fin L, (ρ + i.1.val) ^ i.1.val / i.1.val.factorial *
         Real.exp (i.2.val * t * ρ / b)
       ≤ ∏ i : Fin K × Fin L, Real.exp (i.1.val * Real.log (ρ + K) + i.2.val * (t * ρ / b)) := by
-        refine Finset.prod_le_prod (fun i _ => by positivity) fun i _ => ?_
+        refine Finset.prod_le_prod₀ (fun i _ => by positivity) fun i _ => ?_
         rw [Real.exp_add, ← pow_eq_exp_mul_log hρK, mul_div_assoc', ← mul_assoc]
         gcongr
         calc (ρ + i.1.val) ^ i.1.val / i.1.val.factorial ≤ (ρ + i.1.val) ^ i.1.val :=
@@ -64,7 +64,7 @@ lemma prod_sqrt_pow_le (K L : ℕ) (hK : 1 ≤ K) (hL : 1 ≤ L) {X : ℝ} (hX :
     positivity
   calc ∏ i : Fin K × Fin L, Real.sqrt (K * L) * (X ^ i.1.val / i.1.val.factorial)
       ≤ ∏ i : Fin K × Fin L, Real.exp (Real.log (K * L) / 2 + i.1.val * Real.log X) := by
-        refine Finset.prod_le_prod (fun i _ => by positivity) fun i _ => ?_
+        refine Finset.prod_le_prod₀ (fun i _ => by positivity) fun i _ => ?_
         rw [Real.exp_add, ← pow_eq_exp_mul_log hX]
         gcongr
         · rw [← Real.log_sqrt hν.le, Real.exp_log (Real.sqrt_pos.mpr hν)]

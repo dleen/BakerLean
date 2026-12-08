@@ -49,7 +49,7 @@ theorem norm_det_mul_exp_sub_le (A E : Matrix (Fin ν) (Fin ν) ℂ) (M : Fin ν
       refine (norm_sum_le _ _).trans ?_
       calc ∑ i, ‖E (σ i) i‖ ≤ ∑ _i : Fin ν, δ := sum_le_sum fun i _ => hE _ _
         _ = ν * δ := by simp
-    exact mul_le_mul (prod_le_prod (fun i _ => norm_nonneg _) fun i _ => hA _ _)
+    exact mul_le_mul (prod_le_prod₀ (fun i _ => norm_nonneg _) fun i _ => hA _ _)
       ((norm_exp_sub_one_le (hsum.trans hνδ)).trans (by linarith)) (norm_nonneg _)
       (prod_nonneg fun i _ => hM _)
   refine (sum_le_sum fun σ _ => hterm σ).trans ?_
@@ -210,7 +210,7 @@ lemma norm_binomFn_le (k : ℕ) {w : ℂ} {ρ : ℝ} (hw : ‖w‖ ≤ ρ) :
   gcongr
   rw [norm_prod]
   calc ∏ i ∈ range k, ‖w - i‖ ≤ ∏ _i ∈ range k, (ρ + k) := by
-        refine prod_le_prod (fun _ _ => norm_nonneg _) fun i hi => ?_
+        refine prod_le_prod₀ (fun _ _ => norm_nonneg _) fun i hi => ?_
         refine (norm_sub_le _ _).trans ?_
         rw [Complex.norm_natCast]
         have : (i : ℝ) ≤ k := by exact_mod_cast (mem_range.mp hi).le

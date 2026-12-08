@@ -34,7 +34,7 @@ theorem det_mul_eq_sum_fun (A : Matrix m n R) (B : Matrix n m R) :
     det (A * B) = ∑ f : m → n, det (A.submatrix id f) * ∏ i, B (f i) i := by
   have hprod : ∀ σ : Perm m, ∏ i, (A * B) (σ i) i =
       ∑ f : m → n, (∏ i, A (σ i) (f i)) * ∏ i, B (f i) i := fun σ => by
-    simp only [mul_apply]
+    simp only [Matrix.mul_apply]
     rw [Finset.prod_univ_sum, Fintype.piFinset_univ]
     exact Finset.sum_congr rfl fun f _ => Finset.prod_mul_distrib
   rw [det_apply]

@@ -29,7 +29,7 @@ lemma mulHeight₁_natCast_le {K : Type*} [Field K] [NumberField K] (n : ℕ) (h
     apply finprod_eq_one_of_forall_eq_one
     intro v
     have hv : IsNonarchimedean v.val := fun x y ↦ FinitePlace.add_le v x y
-    exact max_eq_right hv.apply_natCast_le_one
+    exact max_eq_right (hv.apply_natCast_le_one (by simp) (by simp))
   have hn' : (1 : ℝ) ≤ n := by exact_mod_cast hn
   have hinf : ∀ v : InfinitePlace K, max (v (n : K)) 1 ^ v.mult = (n : ℝ) ^ v.mult := by
     intro v
